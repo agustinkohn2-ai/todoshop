@@ -245,8 +245,11 @@ render();renderCart();
     document.getElementById("admin").classList.remove("hidden");
     renderAdmin();
 }
-  if (new URLSearchParams(window.location.search).get("admin") === "1") {
-    loginAdmin();
+  const ADMIN_CODE = "agus1234";
+
+if (new URLSearchParams(window.location.search).get("admin") === ADMIN_CODE) {
+    document.getElementById("admin").classList.remove("hidden");
+    renderAdmin();
 }
 async function loginAdmin() {
     const email = prompt("Email del administrador:");
