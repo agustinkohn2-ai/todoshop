@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TodoShop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
+header{background:#111;color:white;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header h1{margin:0}.btn{border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:bold}
+.primary{background:#19c37d;color:white}.dark{background:#333;color:white}.danger{background:#d33;color:white}
+main{max-width:1100px;margin:25px auto;padding:0 16px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.toolbar input{flex:1;min-width:220px}.toolbar select{width:auto;min-width:170px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #0001;padding-bottom:15px}
+.card img{width:100%;height:190px;object-fit:cover;background:#eee}.card .info{padding:14px}
+.price{font-size:21px;font-weight:bold}.stock{color:#666;font-size:14px}
+.empty{text-align:center;background:white;border-radius:12px;padding:50px 20px;color:#666}
+.panel{background:white;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+.cart{position:fixed;right:20px;bottom:20px;background:#111;color:white;border-radius:12px;padding:15px;max-width:330px;box-shadow:0 5px 20px #0004}
+.cart h3{margin-top:0}.cart-item{border-bottom:1px solid #444;padding:7px 0}
+.hidden{display:none}@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛍️ TodoShop</h1>
+<div>
+<button class="btn dark" onclick="toggleAdmin()">⚙️ Administrar</button>
+<button class="btn primary" onclick="toggleCart()">🛒 Carrito (<span id="cartCount">0</span>)</button>
+</div>
+</header>
+
+<main>
+<section id="admin" class="panel hidden">
+<h2>Administrar productos</h2>
+<div class="grid">
+<input id="name" placeholder="Nombre del producto">
+<input id="price" type="number" min="0" step="0.01" placeholder="Precio">
+<input id="stock" type="number" min="0" placeholder="Stock">
+<input id="category" placeholder="Categoría">
+<input id="image" type="file" accept="image/*">
+<textarea id="description" class="full" rows="3" placeholder="Descripción"></textarea>
+</div>
+<br>
+<button class="btn primary" onclick="saveProduct()">Agregar producto</button>
+<button class="btn dark" onclick="clearForm()">Limpiar</button>
+<div id="adminList"></div>
+</section>
+
+<div class="toolbar">
+<input id="search" placeholder="🔎 Buscar productos..." oninput="render()">
+<select id="filter" onchange="render()"><option value="">Todas las categorías</option></select>
+</div>
+
+<section id="products" class="products"></section>
+</main>
+
+<div id="cart" class="cart hidden"></div>
+
+<script>
+let products=JSON.parse(localStorage.getItem("todoshop_products")||"[]");
+let cart=[];
+let editingId=null;
+
+function save(){
+ localStorage.setItem("todoshop_products",JSON.stringify(products));
+}
+
+function money(n){
+ return new Intl.NumberFormat("es-UY",{style:"currency",currency:"UYU"}).format(Number(n)||0);
+}
+
+function toggleAdmin(){
+ document.getElementById("admin").classList.toggle("hidden");
+ renderAdmin();
+}
+
+function toggleCart(){
+ document.getElementById("cart").classList.toggle("hidden");
+ renderCart();
+}
+
+function clearForm(){
+ ["name","price","stock","category","description"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("image").value="";
+ editingId=null;
+}
+
+function saveProduct(){
+ const name=document.getElementById("name").value.trim();
+ const price=document.getElementById("price").value;
+ const stock=document.getElementById("stock").value;
+ const category=document.getElementById("category").value.trim()||"Otros";
+ const description=document.getElementById("description").value.trim();
+ const file=document.getElementById("image").files[0];
+
+ if(!name||price===""||stock===""){alert("Completá nombre, precio y stock.");return;}
+
+ const finish=(img)=>{
+   if(editingId){
+     const p=products.find(x=>x.id===editingId);
+     Object.assign(p,{name,price:Number(price),stock:Number(stock),category,description});
+     if(img) p.image=img;
+   }else{
+     products.push({id:Date.now(),name,price:Number(price),stock:Number(stock),category,description,image:img||""});
+   }
+   save();clearForm();render();renderAdmin();
+ };
+
+ if(file){
+   const reader=new FileReader();
+   reader.onload=()=>finish(reader.result);
+   reader.readAsDataURL(file);
+ }else{
+   finish(null);
+ }
+}
+
+function editProduct(id){
+ const p=products.find(x=>x.id===id); if(!p)return;
+ editingId=id;
+ document.getElementById("name").value=p.name;
+ document.getElementById("price").value=p.price;
+ document.getElementById("stock").value=p.stock;
+ document.getElementById("category").value=p.category;
+ document.getElementById("description").value=p.description||"";
+ document.getElementById("admin").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteProduct(id){
+ if(confirm("¿Eliminar este producto?")){
+   products=products.filter(p=>p.id!==id);save();render();renderAdmin();
+ }
+}
+
+function renderAdmin(){
+ const box=document.getElementById("adminList");
+ if(!products.length){box.innerHTML="<p>No hay productos todavía.</p>";return;}
+ box.innerHTML="<h3>Productos cargados</h3>"+products.map(p=>`
+ <div style="border-top:1px solid #ddd;padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center">
+ <span><b>${escapeHtml(p.name)}</b> — ${money(p.price)} — stock: ${p.stock}</span>
+ <span><button class="btn dark" onclick="editProduct(${p.id})">Editar</button>
+ <button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></span>
+ </div>`).join("");
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("filter").value;
+ const filtered=products.filter(p=>(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)&&(!cat||p.category===cat));
+ const box=document.getElementById("products");
+
+ if(!products.length){
+   box.innerHTML='<div class="empty" style="grid-column:1/-1"><h2>Tu tienda está vacía</h2><p>Usá ⚙️ Administrar para subir tu primer producto.</p></div>';
+ }else if(!filtered.length){
+   box.innerHTML='<div class="empty" style="grid-column:1/-1"><h2>No encontramos productos</h2><p>Probá otra búsqueda.</p></div>';
+ }else{
+   box.innerHTML=filtered.map(p=>`
+   <article class="card">
+     ${p.image?`<img src="${p.image}" alt="">`:`<div style="height:190px;background:#eee;display:grid;place-items:center;font-size:50px">🛍️</div>`}
+     <div class="info">
+       <h3>${escapeHtml(p.name)}</h3>
+       <p>${escapeHtml(p.description||"")}</p>
+       <div class="price">${money(p.price)}</div>
+       <div class="stock">Stock: ${p.stock}</div><br>
+       <button class="btn primary" onclick="addCart(${p.id})" ${p.stock<=0?"disabled":""}>Agregar al carrito</button>
+     </div>
+   </article>`).join("");
+ }
+ updateCategories();
+}
+
+function updateCategories(){
+ const select=document.getElementById("filter");
+ const current=select.value;
+ const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];
+ select.innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+ select.value=cats.includes(current)?current:"";
+}
+
+function addCart(id){
+ const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;
+ const item=cart.find(x=>x.id===id);
+ if(item){if(item.qty<p.stock)item.qty++;}
+ else cart.push({id,qty:1});
+ renderCart();document.getElementById("cart").classList.remove("hidden");
+}
+
+function removeCart(id){
+ cart=cart.filter(x=>x.id!==id);renderCart();
+}
+
+function renderCart(){
+ const box=document.getElementById("cart");
+ const count=cart.reduce((a,x)=>a+x.qty,0);
+ document.getElementById("cartCount").textContent=count;
+ if(!cart.length){box.innerHTML="<h3>🛒 Carrito</h3><p>Está vacío.</p>";return;}
+ let total=0;
+ box.innerHTML="<h3>🛒 Carrito</h3>"+cart.map(x=>{
+   const p=products.find(y=>y.id===x.id); if(!p)return "";
+   total+=p.price*x.qty;
+   return `<div class="cart-item">${escapeHtml(p.name)} × ${x.qty}<br>${money(p.price*x.qty)}
+   <button class="btn danger" style="padding:5px 8px;float:right" onclick="removeCart(${p.id})">×</button></div>`;
+ }).join("")+
+ `<p><b>Total: ${money(total)}</b></p>
+ <button class="btn primary" onclick="checkout()">Continuar al pago</button>`;
+}
+
+function checkout(){
+ alert("Checkout preparado. Para activar pagos reales conectaremos Mercado Pago mediante un servidor seguro. No ingreses datos de tarjeta en esta página.");
+}
+
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+render();renderCart();
+</script>
+</body>
+</html>
