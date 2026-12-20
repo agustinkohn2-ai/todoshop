@@ -31,8 +31,8 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
 <button class="btn dark" onclick="toggleAdmin()">⚙️ Administrar</button>
 <button class="btn primary" onclick="toggleCart()">🛒 Carrito (<span id="cartCount">0</span>)</button>
 </div>
+ <button class="btn dark" id="loginBtn" onclick="loginAdmin()">🔐 Administrar</button>
 </header>
-
 <main>
 <section id="admin" class="panel hidden">
 <h2>Administrar productos</h2>
@@ -218,6 +218,25 @@ function escapeHtml(s){
 }
 
 render();renderCart();
+async function loginAdmin() {
+    const email = prompt("Email del administrador:");
+    const password = prompt("Contraseña:");
+
+    if (!email || !password) return;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        alert("Inicio de sesión incorrecto.");
+        return;
+    }
+
+    alert("¡Bienvenido al panel de administración!");
+    toggleAdmin();
+}
 </script>
 </body>
 </html>
