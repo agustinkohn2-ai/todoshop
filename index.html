@@ -30,7 +30,6 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
 <div>
 <button class="btn primary" onclick="toggleCart()">🛒 Carrito (<span id="cartCount">0</span>)</button>
 </div>
-
 </header>
 <main>
 <section id="admin" class="panel hidden">
@@ -73,11 +72,10 @@ const supabaseClient = window.supabase.createClient(
 let products=JSON.parse(localStorage.getItem("todoshop_products")||"[]");
 let cart=[];
 let editingId=null;
-
+  
 function save(){
  localStorage.setItem("todoshop_products",JSON.stringify(products));
 }
-
 function money(n){
  return new Intl.NumberFormat("es-UY",{style:"currency",currency:"UYU"}).format(Number(n)||0);
 }
@@ -163,7 +161,7 @@ function render(){
  const box=document.getElementById("products");
 
  if(!products.length){
-   box.innerHTML='<div class="empty" style="grid-column:1/-1"><h2>Tu tienda está vacía</h2><p>Usá ⚙️ Administrar para subir tu primer producto.</p></div>';
+   box.innerHTML='<div class="empty" style="grid-column:1/-1"><h2>Tu tienda está vacía</h2><p>Pronto habrá productos disponibles.</p></div>';
  }else if(!filtered.length){
    box.innerHTML='<div class="empty" style="grid-column:1/-1"><h2>No encontramos productos</h2><p>Probá otra búsqueda.</p></div>';
  }else{
