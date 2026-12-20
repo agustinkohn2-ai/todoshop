@@ -58,7 +58,17 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
 </main>
 
 <div id="cart" class="cart hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+const SUPABASE_URL = "https://vueorykorhrokazqgxzc.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_n_4HXmrmAYtDsU_LqW4-VQ_nMqH5A03";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 <script>
 let products=JSON.parse(localStorage.getItem("todoshop_products")||"[]");
 let cart=[];
