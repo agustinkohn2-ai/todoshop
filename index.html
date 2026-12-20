@@ -225,6 +225,9 @@ function escapeHtml(s){
 }
 
 render();renderCart();
+  if (new URLSearchParams(window.location.search).get("admin") === "1") {
+    loginAdmin();
+}
 async function loginAdmin() {
     const email = prompt("Email del administrador:");
     const password = prompt("Contraseña:");
