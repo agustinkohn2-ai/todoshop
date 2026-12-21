@@ -225,6 +225,24 @@ function escapeHtml(s){
 }
 
 render();renderCart();
+  async function loadProducts() {
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        alert("No se pudieron cargar los productos.");
+        return;
+    }
+
+    products = data || [];
+    render();
+    renderAdmin();
+}
+
+loadProducts();
   async function loginAdmin() {
     const email = prompt("Email del administrador:");
     const password = prompt("Contraseña:");
