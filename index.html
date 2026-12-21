@@ -342,21 +342,6 @@ async function loginAdmin() {
     const email = prompt("Email del administrador:");
     const password = prompt("Contraseña:");
 
-    if (!email || !password) return;
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
-
-    if (error) {
-        alert("Inicio de sesión incorrecto.");
-        return;
-    }
-
-    alert("¡Bienvenido al panel de administración!");
-    toggleAdmin();
-}
   const ADMIN_CODE = "agus12345";
 
 if (new URLSearchParams(window.location.search).get("admin") === ADMIN_CODE) {
