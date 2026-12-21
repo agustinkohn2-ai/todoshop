@@ -337,11 +337,6 @@ loadProducts();
     renderAdmin();
 }
  
-}
-async function loginAdmin() {
-    const email = prompt("Email del administrador:");
-    const password = prompt("Contraseña:");
-
   const ADMIN_CODE = "agus12345";
 
 if (new URLSearchParams(window.location.search).get("admin") === ADMIN_CODE) {
