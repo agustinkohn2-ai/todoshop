@@ -195,9 +195,27 @@ async function editProduct(id){
 }
 }
 
-function deleteProduct(id){
- if(confirm("¿Eliminar este producto?")){
-   products=products.filter(p=>p.id!==id);save();render();renderAdmin();
+async function deleteProduct(id){
+    if (!confirm("¿Eliminar este producto?")) return;
+
+    const { error } = await supabaseClient
+        .from("products")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        console.error(error);
+        alert("No se pudo eliminar el producto.");
+        return;
+    }
+
+    products = products.filter(p => p.id !== id);
+
+    render();
+    renderAdmin();
+
+    alert("¡Producto eliminado! 🗑️");
+}
  }
 }
 
