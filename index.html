@@ -145,7 +145,6 @@ async function saveProduct(){
 
     alert("¡Producto guardado online! 🌐");
 }
-}
 
 async function editProduct(id){
     const p = products.find(x => x.id === id);
@@ -193,7 +192,6 @@ async function editProduct(id){
 
     alert("¡Producto actualizado! ✅");
 }
-}
 
 async function deleteProduct(id){
     if (!confirm("¿Eliminar este producto?")) return;
@@ -216,9 +214,8 @@ async function deleteProduct(id){
 
     alert("¡Producto eliminado! 🗑️");
 }
- }
+ 
 }
-
 function renderAdmin(){
  const box=document.getElementById("adminList");
  if(!products.length){box.innerHTML="<p>No hay productos todavía.</p>";return;}
