@@ -239,7 +239,7 @@ function render(){
  }else{
    box.innerHTML=filtered.map(p=>`
    <article class="card">
-     ${p.image?`<img src="${p.image}" alt="">`:`<div style="height:190px;background:#eee;display:grid;place-items:center;font-size:50px">🛍️</div>`}
+    ${p.image_url?`<img src="${p.image_url}" alt="">`:`<div style="height:190px;background:#eee;display:grid;place-items:center;font-size:50px">🛍️</div>`}
      <div class="info">
        <h3>${escapeHtml(p.name)}</h3>
        <p>${escapeHtml(p.description||"")}</p>
