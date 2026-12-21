@@ -360,6 +360,12 @@ async function loginAdmin() {
     alert("¡Bienvenido al panel de administración!");
     toggleAdmin();
 }
+  const ADMIN_CODE = "agus12345";
+
+if (new URLSearchParams(window.location.search).get("admin") === ADMIN_CODE) {
+    document.getElementById("admin").classList.remove("hidden");
+    renderAdmin();
+}
 </script>
 </body>
 </html>
