@@ -96,34 +96,55 @@ function clearForm(){
  editingId=null;
 }
 
-function saveProduct(){
- const name=document.getElementById("name").value.trim();
- const price=document.getElementById("price").value;
- const stock=document.getElementById("stock").value;
- const category=document.getElementById("category").value.trim()||"Otros";
- const description=document.getElementById("description").value.trim();
- const file=document.getElementById("image").files[0];
+async function saveProduct(){
+    const name = document.getElementById("name").value.trim();
+    const price = document.getElementById("price").value;
+    const stock = document.getElementById("stock").value;
+    const category = document.getElementById("category").value.trim() || "Otros";
+    const description = document.getElementById("description").value.trim();
+    const file = document.getElementById("image").files[0];
 
- if(!name||price===""||stock===""){alert("Completá nombre, precio y stock.");return;}
+    if (!name || price === "" || stock === "") {
+        alert("Completá nombre, precio y stock.");
+        return;
+    }
 
- const finish=(img)=>{
-   if(editingId){
-     const p=products.find(x=>x.id===editingId);
-     Object.assign(p,{name,price:Number(price),stock:Number(stock),category,description});
-     if(img) p.image=img;
-   }else{
-     products.push({id:Date.now(),name,price:Number(price),stock:Number(stock),category,description,image:img||""});
-   }
-   save();clearForm();render();renderAdmin();
- };
+    let image_url = "";
 
- if(file){
-   const reader=new FileReader();
-   reader.onload=()=>finish(reader.result);
-   reader.readAsDataURL(file);
- }else{
-   finish(null);
- }
+    if (file) {
+        image_url = await new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    const { data, error } = await supabaseClient
+        .from("products")
+        .insert([{
+            name: name,
+            price: Number(price),
+            stock: Number(stock),
+            category: category,
+            description: description,
+            image_url: image_url
+        }])
+        .select();
+
+    if (error) {
+        console.error(error);
+        alert("No se pudo guardar el producto en Supabase.");
+        return;
+    }
+
+    products.unshift(data[0]);
+
+    clearForm();
+    render();
+    renderAdmin();
+
+    alert("¡Producto guardado online! 🌐");
+}
 }
 
 function editProduct(id){
