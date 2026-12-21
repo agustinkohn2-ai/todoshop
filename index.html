@@ -147,15 +147,52 @@ async function saveProduct(){
 }
 }
 
-function editProduct(id){
- const p=products.find(x=>x.id===id); if(!p)return;
- editingId=id;
- document.getElementById("name").value=p.name;
- document.getElementById("price").value=p.price;
- document.getElementById("stock").value=p.stock;
- document.getElementById("category").value=p.category;
- document.getElementById("description").value=p.description||"";
- document.getElementById("admin").scrollIntoView({behavior:"smooth"});
+async function editProduct(id){
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+
+    const name = prompt("Nombre del producto:", p.name);
+    if (name === null) return;
+
+    const price = prompt("Precio:", p.price);
+    if (price === null) return;
+
+    const stock = prompt("Stock:", p.stock);
+    if (stock === null) return;
+
+    const category = prompt("Categoría:", p.category);
+    if (category === null) return;
+
+    const description = prompt("Descripción:", p.description || "");
+    if (description === null) return;
+
+    const { data, error } = await supabaseClient
+        .from("products")
+        .update({
+            name: name.trim(),
+            price: Number(price),
+            stock: Number(stock),
+            category: category.trim() || "Otros",
+            description: description.trim()
+        })
+        .eq("id", id)
+        .select()
+        .single();
+
+    if (error) {
+        console.error(error);
+        alert("No se pudo actualizar el producto.");
+        return;
+    }
+
+    const index = products.findIndex(x => x.id === id);
+    products[index] = data;
+
+    render();
+    renderAdmin();
+
+    alert("¡Producto actualizado! ✅");
+}
 }
 
 function deleteProduct(id){
