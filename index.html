@@ -70,6 +70,14 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radiu
 </div>
 </header>
 <main>
+  <input
+  id="searchBox"
+  class="hidden"
+  type="text"
+  placeholder="Buscar productos..."
+  oninput="searchProducts()"
+  style="width:100%;padding:12px;margin-bottom:15px;border:1px solid #ddd;border-radius:8px;font-size:16px"
+>
   <div id="sideMenu" class="side-menu">
   <h2>Categorías</h2>
   <button onclick="filterCategory('all')">Todos los productos</button>
