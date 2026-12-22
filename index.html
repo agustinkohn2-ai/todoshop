@@ -288,7 +288,7 @@ function renderAdmin(){
   render(filtered);
 }
 
-function render(){
+function render(list = products){
  const q=document.getElementById("search").value.toLowerCase();
  const cat=document.getElementById("filter").value;
  const filtered=products.filter(p=>(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)&&(!cat||p.category===cat));
