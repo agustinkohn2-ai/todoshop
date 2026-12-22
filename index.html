@@ -276,6 +276,17 @@ function renderAdmin(){
  <button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar</button></span>
  </div>`).join("");
 }
+  function searchProducts(){
+  const text = document.getElementById("searchBox").value.toLowerCase();
+
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(text) ||
+    (p.description || "").toLowerCase().includes(text) ||
+    (p.category || "").toLowerCase().includes(text)
+  );
+
+  render(filtered);
+}
 
 function render(){
  const q=document.getElementById("search").value.toLowerCase();
