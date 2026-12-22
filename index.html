@@ -362,7 +362,20 @@ render();renderCart();
   function toggleMenu(){
   document.getElementById("sideMenu").classList.toggle("open");
 }
-  
+
+function renderCategories(){
+  const list = document.getElementById("categoryList");
+
+  const categories = [...new Set(
+    products
+      .map(p => p.category)
+      .filter(c => c && c.trim() !== "")
+  )];
+
+  list.innerHTML = categories.map(category =>
+    `<button onclick="filterCategory('${category}')">${category}</button>`
+  ).join("");
+}
   const ADMIN_CODE = "agus12345";
 
 if (new URLSearchParams(window.location.search).get("admin") === ADMIN_CODE) {
