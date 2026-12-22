@@ -359,6 +359,10 @@ render();renderCart();
 
   loadProducts();
   
+  function toggleMenu(){
+  document.getElementById("sideMenu").classList.toggle("open");
+}
+  
   const ADMIN_CODE = "agus12345";
 
 if (new URLSearchParams(window.location.search).get("admin") === ADMIN_CODE) {
